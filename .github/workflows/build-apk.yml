@@ -1,0 +1,121 @@
+name: بناء APK لتطبيق مِرْصاد
+
+
+
+on:
+
+  workflow_dispatch:
+  
+  push:
+  
+    branches: [main]
+    
+
+
+jobs:
+
+  build-android:
+  
+    name: بناء Android Release
+    
+    runs-on: ubuntu-latest
+    
+    steps:
+    
+      - name: جلب ملف المشروع المضغوط
+        
+        uses: actions/checkout@v4
+        
+
+
+      - name: فك ضغط مشروع Flutter
+        
+        run: unzip -q mirsad_flutter_project.zip -d project
+        
+
+
+      - name: إعداد Flutter
+        
+        uses: subosito/flutter-action@v2
+        
+        with:
+        
+          flutter-version: '3.38.5'
+          
+          channel: stable
+          
+          cache: true
+          
+
+
+      - name: تثبيت الاعتماديات
+        
+        working-directory: project
+        
+        run: flutter pub get
+        
+
+
+      - name: فحص المشروع
+        
+        working-directory: project
+        
+        run: flutter analyze --no-fatal-infos
+        
+
+
+      - name: بناء APK Release
+        
+        working-directory: project
+        
+        run: flutter build apk --release
+        
+
+
+      - name: رفع APK الناتج
+        
+        uses: actions/upload-artifact@v4
+        
+        with:
+        
+          name: mirsad-app-release
+          
+          path: project/build/app/outputs/flutter-apk/app-release.apk
+          
+          if-no-files-found: error
+          
+          retention-days: 14
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
